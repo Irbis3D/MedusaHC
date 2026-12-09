@@ -444,6 +444,8 @@ This macro contains the main coordinates and distances used in the system, as we
 - `variable_y_brush` — the **Y coordinate** of the approximate center of the nozzle cleaning brush.
 - `variable_x_prime_shift` — the **X distance** from `variable_x_t` to the priming point.
 
+To measure dock coordinates by hand, see [TEACH_DOCK](#measuring-dock-coordinates-with-teach_dock).
+
 The user only needs to select `variable_tools_direction` and enter the correct coordinates. The MedusaHC macros derive the movement direction from that setting. Parking coordinates outside the MedusaHC tool-change macros are printer-specific and must still be checked separately.
 
 - `variable_e_open`
@@ -509,6 +511,16 @@ Keep in mind that the lengths of these two retracts are linked to the slicer par
 If the priming retract and the cleaning retract are **1 mm** each, then **“Retraction when switching material”** must be set to **2 mm**.
 
 In some situations, with certain filaments and when printing without a draft tower, these parameters require additional calibration.
+
+## Measuring dock coordinates with TEACH_DOCK
+
+`TEACH_DOCK` measures a dock's X/Y from a hand-placed toolhead:
+
+1. `M84`, then push the toolhead onto the docked hotend by hand.
+2. `TEACH_DOCK TOOL=0`
+3. Copy the printed `x` into `variable_x_t0`. Use `y` as a starting point for `variable_y_latch`.
+
+It homes Y away from the rack (per `variable_tools_direction`), then X, and prints where the toolhead started. It only measures: nothing is saved and Z is not homed. If it warns about short travel, sensorless homing probably triggered early; place the toolhead again and retry. Homing current and the Y back-off are set in `dock_teach.cfg`.
 
 ## Main macros file
 
