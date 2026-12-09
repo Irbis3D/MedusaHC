@@ -68,7 +68,8 @@ a BTT Manta M8P V2.0. It is not a universal ready-to-run printer configuration.
 
 Before enabling it, review every MCU name, pin, thermistor, heater, fan, PID
 value, tool sensor, tool count, dock coordinate, axis limit, offset, cleaning
-position, and priming position.
+position, and priming position. Dock coordinates can be measured with
+[TEACH_DOCK](README.md#measuring-dock-coordinates-with-teach_dock).
 
 `MHC_config.cfg` includes complete hotend definitions, including the primary
 `[extruder]` section. If the same sections already exist in `printer.cfg` or an
