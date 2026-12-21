@@ -153,6 +153,20 @@ update_core() {
   install_config_tree "${examples}"
   log "Python scripts updated. Live configuration was preserved."
   log "New reference configs: ${examples}"
+  local config="${TARGET_CONFIG_DIR}/MHC_config.cfg" included=0
+  if grep -Eq '^[[:space:]]*\[include[[:space:]]+(\./)?dock_teach\.cfg\]' "${config}" 2>/dev/null; then
+    included=1
+  fi
+  if [[ ! -f "${TARGET_CONFIG_DIR}/dock_teach.cfg" || "${included}" == 0 ]]; then
+    log "To enable the optional TEACH_DOCK command for dock XY measurement:"
+    if [[ ! -f "${TARGET_CONFIG_DIR}/dock_teach.cfg" ]]; then
+      log "Copy ${examples}/dock_teach.cfg to ${TARGET_CONFIG_DIR}/"
+    fi
+    if [[ "${included}" == 0 ]]; then
+      log "Add [include dock_teach.cfg] to ${config} only if not already included elsewhere."
+    fi
+    log "Restart Klipper when the printer is idle to load the changes."
+  fi
   log "Klipper was not restarted."
 }
 

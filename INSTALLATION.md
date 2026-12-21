@@ -35,8 +35,8 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/Irbis3D/MedusaHC/main/in
 The installer:
 
 1. Downloads the current `main` branch into a temporary directory.
-2. Copies `medusahc.py` and `pin_watch.py` into Klipper's `klippy/extras`
-   directory.
+2. Copies `medusahc.py`, `pin_watch.py`, and `medusahc_dock_teach.py` into
+   Klipper's `klippy/extras` directory.
 3. Creates `~/printer_data/config/MedusaHC/`.
 4. Places editable example configuration files in that directory.
 5. Prints the manual configuration steps that remain.
@@ -91,7 +91,7 @@ printer is idle.
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/Irbis3D/MedusaHC/main/install-online.sh)" -- status
 ```
 
-This reports whether the two Python modules and the MedusaHC configuration
+This reports whether the three Python modules and the MedusaHC configuration
 directory are present. It does not change anything.
 
 ## Update
@@ -100,7 +100,7 @@ directory are present. It does not change anything.
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/Irbis3D/MedusaHC/main/install-online.sh)" -- update
 ```
 
-An update replaces only `medusahc.py` and `pin_watch.py`. The active user
+An update installs `medusahc.py`, `pin_watch.py`, and `medusahc_dock_teach.py`. The active user
 configuration is preserved. Current example files are written to:
 
 ```text
@@ -109,6 +109,18 @@ configuration is preserved. Current example files are written to:
 
 They are references for manual comparison and are not included automatically.
 Klipper is not restarted by the updater.
+
+**Enabling [TEACH_DOCK](README.md#measuring-dock-coordinates-with-teach_dock) after an upgrade**
+
+Fresh installations already include this command. For older installations,
+choose **Update components → MedusaHC Core** in MedusaHC Installer or run
+the command above. Updating MedusaHC Control in Mainsail updates only Control.
+
+1. In the MedusaHC configuration directory, copy `upstream-examples/dock_teach.cfg`
+   to `dock_teach.cfg` if the file is missing. Keep any existing settings.
+2. Add `[include dock_teach.cfg]` to `MHC_config.cfg` unless the file is
+   already included elsewhere.
+3. Restart Klipper when the printer is idle.
 
 The Python controller registers only `MHC_*` G-code commands. If a custom
 configuration called the removed unprefixed Python aliases, use the supplied
@@ -155,12 +167,13 @@ backup exists. It does not edit `printer.cfg` for you.
 
 ## Manual installation
 
-Clone or download the repository, then copy the two Klipper modules:
+Clone or download the repository, then copy the three Klipper modules:
 
 ```bash
 git clone https://github.com/Irbis3D/MedusaHC.git ~/MedusaHC-source
 install -m 0644 ~/MedusaHC-source/klippy/extras/medusahc.py ~/klipper/klippy/extras/medusahc.py
 install -m 0644 ~/MedusaHC-source/klippy/extras/pin_watch.py ~/klipper/klippy/extras/pin_watch.py
+install -m 0644 ~/MedusaHC-source/klippy/extras/medusahc_dock_teach.py ~/klipper/klippy/extras/medusahc_dock_teach.py
 mkdir -p ~/printer_data/config/MedusaHC
 cp -a ~/MedusaHC-source/config/MedusaHC/. ~/printer_data/config/MedusaHC/
 ```
@@ -172,6 +185,7 @@ required relative includes:
 ```ini
 [include MHC_variables.cfg]
 [include MHC_macros.cfg]
+[include dock_teach.cfg]
 ```
 
 Do not add a second copy of them.
@@ -180,7 +194,7 @@ Configure the files for the actual printer, resolve duplicate Klipper sections,
 and finally add `[include MedusaHC/MHC_config.cfg]` to `printer.cfg`.
 
 Manual removal is the reverse operation: remove the include from `printer.cfg`,
-delete `medusahc.py` and `pin_watch.py` from `klippy/extras`, and delete the
+delete `medusahc.py`, `pin_watch.py`, and `medusahc_dock_teach.py` from `klippy/extras`, and delete the
 `MedusaHC` configuration directory only if its settings are no longer needed.
 
 ## Non-standard paths

@@ -312,7 +312,7 @@ This procedure still has some shortcomings. A visible defect may remain on the m
 
 ### Semi-manual Core installation
 
-The Core installer copies the Python controller and `pin_watch.py`, then creates
+The Core installer copies the Python controller, `pin_watch.py`, and `medusahc_dock_teach.py`, then creates
 a separate editable example configuration under
 `~/printer_data/config/MedusaHC/`. It does not edit `printer.cfg`, restart
 Klipper, or overwrite an existing configuration directory.
@@ -513,6 +513,9 @@ If the priming retract and the cleaning retract are **1 mm** each, then **“Ret
 In some situations, with certain filaments and when printing without a draft tower, these parameters require additional calibration.
 
 ## Measuring dock coordinates with TEACH_DOCK
+
+Upgrading an existing installation? Follow the [Core update instructions](INSTALLATION.md#update)
+to enable the command without replacing your settings.
 
 `TEACH_DOCK` measures a dock's X/Y from a hand-placed toolhead:
 
