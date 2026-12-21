@@ -20,6 +20,7 @@ This file summarizes the major public changes between MedusaHC releases. The pro
   removed independently.
 - Added explicit per-tool first-use retract settings to the configuration
   template for the planned Python-controller migration.
+- Added `TEACH_DOCK` to measure dock X/Y by hand-placing the toolhead.
 
 ## V0.2 Beta — 2026-08-04
 
