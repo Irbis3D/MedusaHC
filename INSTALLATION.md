@@ -139,8 +139,8 @@ parking coordinates and macro names.
 
 ## Uninstall
 
-First remove dependent modules such as MedusaHC-Calibrate, MedusaHC Control,
-and MedusaHC Mainsail. The Core uninstaller refuses to continue while detected
+First remove MedusaHC-Calibrate and MedusaHC Control if installed.
+The Core uninstaller refuses to continue while detected
 dependent components remain.
 
 Remove the Python modules while keeping all configuration:

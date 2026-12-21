@@ -61,8 +61,8 @@ updated independently:
 - [MedusaHC-Calibrate](https://github.com/Irbis3D/MedusaHC-Calibrate) — automatic
   tool-offset calibration using a contact sensor, native Eddy Tap, or Eddy Tap
   together with a stationary Eddy Coil and EddySeek;
-- [MedusaHC-Mainsail](https://github.com/Irbis3D/MedusaHC-Mainsail) — experimental
-  Mainsail integration for the MedusaHC Control panel.
+- [MedusaHC Control](https://github.com/Irbis3D/MedusaHC-Control/blob/main/INSTALLATION.md#mainsail-sidebar)
+  adds its sidebar tab to supported stock Mainsail 2.20+ installations.
 
 The base MedusaHC configuration does not require either optional module.
 
