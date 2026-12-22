@@ -1,4 +1,10 @@
-# MedusaHC V0.2 (Beta)
+# MedusaHC
+
+**Core v0.3.0** | Hardware V0.2 (Beta)
+
+Already using Python Core? Run **Update components > MedusaHC Core** once
+in MedusaHC Installer to [enable stable updates in Mainsail](INSTALLATION.md#update).
+Review saved changes to `MHC_macros.cfg` before restarting Klipper.
 
 ![MedusaHC V-Front](Images/V-Front.png)
 
@@ -312,10 +318,11 @@ This procedure still has some shortcomings. A visible defect may remain on the m
 
 ### Semi-manual Core installation
 
-The Core installer copies the Python controller, `pin_watch.py`, and `medusahc_dock_teach.py`, then creates
-a separate editable example configuration under
-`~/printer_data/config/MedusaHC/`. It does not edit `printer.cfg`, restart
-Klipper, or overwrite an existing configuration directory.
+The installer links the Python controller, `pin_watch.py`,
+`medusahc_dock_teach.py` and `MHC_macros.cfg` to a permanent Git checkout
+at `~/medusahc`. Other configuration files live independently under
+`~/printer_data/config/MedusaHC/`. The installer offers to register Core
+with Moonraker. It leaves `printer.cfg` and service restarts to you.
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/Irbis3D/MedusaHC/main/install-online.sh)"
@@ -332,30 +339,19 @@ before manually adding:
 
 See **[INSTALLATION.md](INSTALLATION.md)** for update, status, safe removal,
 complete removal, path overrides, exact installer behavior, and manual
-installation instructions. Core configuration migration and automatic printer
-setup are intentionally not implemented yet.
+installation instructions. Adapt the example settings to your printer manually.
 
 The main files responsible for MedusaHC operation are:
 
 - `MHC_config` — configuration of all hardware related to MHC
 - `MHC_variables` — variables for configuring various coordinates, speeds, and similar parameters
-- `MHC_macros` — the main file containing all macros responsible for MHC functionality
+- `MHC_macros` provides the public commands and updates with the Python controller
+- `medusahc.py` handles motion, offsets and tool changes
+- `pin_watch.py` monitors the sensors
+- `medusahc_dock_teach.py` provides dock measurement
 
-And the `pin_watch.py` script — in the current version, a dedicated script is used to monitor sensor states. It listens to the sensors in real time and updates variable states accordingly. Based on this data, MHC determines what is installed where and checks for errors.
-
-The file must be uploaded via FTP to the folder:
-
-```
-
-/home/biqu/klipper/klippy/extras
-
-```
-
-(` /home/pi/klipper/klippy/extras ` for Raspberry Pi users)
-
-The script was integrated recently and has not been tested on different systems yet. If problems appear, I will make an additional version that works purely on macros, with manual state updates via a macro. (Feedback is required.)
-
-All (or at least almost all) macros are designed to be universal and work with any number of hotends. The number of hotends is defined in the configuration and variables. My current config is for **4 hotends** (higher counts have not been tested yet).
+The example uses four hotends. Adjust the tool count and hardware settings
+to match the printer.
 
 ## MHC setup
 

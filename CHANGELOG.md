@@ -2,8 +2,13 @@
 
 This file summarizes the major public changes between MedusaHC releases. The project is still in beta, so every configuration must be reviewed and adapted to the actual printer before use.
 
-## Unreleased
+## Core v0.3.0
 
+- Enabled stable Git updates via Moonraker for the three Python modules and
+  `MHC_macros.cfg`. Existing Python installations can migrate with an Installer
+  update. Only differing files are backed up in `~/medusahc-backups/`.
+- Kept printer-specific configuration outside Git. Review custom changes
+  to the four managed files before restarting Klipper.
 - Made the tested Python tool-change controller the default implementation on
   `main` and preserved the final macro implementation in the frozen
   `legacy-macros` branch.
@@ -19,7 +24,7 @@ This file summarizes the major public changes between MedusaHC releases. The pro
   printer probe configuration; optional calibration modules can be installed or
   removed independently.
 - Added explicit per-tool first-use retract settings to the configuration
-  template for the planned Python-controller migration.
+  template for the Python controller.
 - Added `TEACH_DOCK` to measure dock X/Y by hand-placing the toolhead.
 
 ## V0.2 Beta — 2026-08-04

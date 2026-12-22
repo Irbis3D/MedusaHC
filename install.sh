@@ -51,6 +51,26 @@ TARGET_CONTROLLER="${TARGET_EXTRA_DIR}/medusahc.py"
 TARGET_PIN_WATCH="${TARGET_EXTRA_DIR}/pin_watch.py"
 TARGET_DOCK_TEACH="${TARGET_EXTRA_DIR}/medusahc_dock_teach.py"
 
+CHECKOUT="${MEDUSAHC_DIR:-${SCRIPT_DIR}}"
+MOONRAKER_CFG="${MOONRAKER_CFG:-${CONFIG_DIR}/moonraker.conf}"
+BACKUP_DIR="${MEDUSAHC_BACKUP_DIR:-${INSTALL_HOME}/medusahc-backups}"
+
+core_files() {
+  python3 -I "${SCRIPT_DIR}/core_files.py" "$1" "${CHECKOUT}" "${TARGET_EXTRA_DIR}" "${TARGET_CONFIG_DIR}" "${BACKUP_DIR}" "${MOONRAKER_CFG}"
+}
+
+activate_core() {
+  core_files link
+  if [[ -f "${MOONRAKER_CFG}" ]] && ! grep -Eq '^[[:space:]]*\[update_manager[[:space:]]+medusahc-core\]' "${MOONRAKER_CFG}"; then
+    if confirm "Enable stable MedusaHC Core updates in Mainsail via ${MOONRAKER_CFG}?"; then
+      core_files register || log "Moonraker registration skipped. Core files are installed."
+    else
+      log "Moonraker unchanged. Run update again to register Core."
+    fi
+  fi
+  log "MHC_macros.cfg now tracks Core. Review saved local changes, including pin_watch and sensor_timeout, before restarting."
+}
+
 SOURCE_CONFIG_DIR="${SCRIPT_DIR}/config/MedusaHC"
 SOURCE_EXTRA_DIR="${SCRIPT_DIR}/klippy/extras"
 
@@ -72,6 +92,7 @@ install_config_tree() {
   for source in "${SOURCE_CONFIG_DIR}"/*.cfg; do
     [[ -f "${source}" ]] || die "No configuration files found in ${SOURCE_CONFIG_DIR}."
     name="$(basename -- "${source}")"
+    if [[ "$name" == MHC_macros.cfg ]]; then continue; fi
     install_file "${source}" "${destination}/${name}"
   done
 }
@@ -130,29 +151,19 @@ install_core() {
     chown "${INSTALL_USER}:$(id -gn "${INSTALL_USER}")" "${TARGET_CONFIG_DIR}"
   fi
   install_config_tree "${TARGET_CONFIG_DIR}"
-  install_file "${SOURCE_EXTRA_DIR}/medusahc.py" "${TARGET_CONTROLLER}"
-  install_file "${SOURCE_EXTRA_DIR}/pin_watch.py" "${TARGET_PIN_WATCH}"
-  install_file "${SOURCE_EXTRA_DIR}/medusahc_dock_teach.py" "${TARGET_DOCK_TEACH}"
+  activate_core
   print_manual_steps
 }
 
 update_core() {
   require_layout
-  [[ -d "${TARGET_CONFIG_DIR}" ]] || die "Core is not installed in ${TARGET_CONFIG_DIR}. Run install first."
+  [[ -f "${TARGET_CONFIG_DIR}/MHC_config.cfg" && -f "${TARGET_CONFIG_DIR}/MHC_variables.cfg" ]] || die "No complete Core configuration in ${TARGET_CONFIG_DIR}. Existing files were not changed."
   [[ -f "${SOURCE_EXTRA_DIR}/medusahc.py" ]] || die "medusahc.py is missing from the package."
   [[ -f "${SOURCE_EXTRA_DIR}/pin_watch.py" ]] || die "pin_watch.py is missing from the package."
   [[ -f "${SOURCE_EXTRA_DIR}/medusahc_dock_teach.py" ]] || die "medusahc_dock_teach.py is missing from the package."
-  install_file "${SOURCE_EXTRA_DIR}/medusahc.py" "${TARGET_CONTROLLER}"
-  install_file "${SOURCE_EXTRA_DIR}/pin_watch.py" "${TARGET_PIN_WATCH}"
-  install_file "${SOURCE_EXTRA_DIR}/medusahc_dock_teach.py" "${TARGET_DOCK_TEACH}"
-  local examples="${TARGET_CONFIG_DIR}/upstream-examples"
-  mkdir -p "${examples}"
-  if [[ "$(id -u)" == 0 ]]; then
-    chown "${INSTALL_USER}:$(id -gn "${INSTALL_USER}")" "${examples}"
-  fi
-  install_config_tree "${examples}"
-  log "Python scripts updated. Live configuration was preserved."
-  log "New reference configs: ${examples}"
+  activate_core
+  local examples="${SOURCE_CONFIG_DIR}"
+  log "Current reference configs: ${examples}"
   local config="${TARGET_CONFIG_DIR}/MHC_config.cfg" included=0
   if grep -Eq '^[[:space:]]*\[include[[:space:]]+(\./)?dock_teach\.cfg\]' "${config}" 2>/dev/null; then
     included=1
@@ -178,8 +189,9 @@ uninstall_core() {
   if [[ -f /etc/systemd/system/medusahc-control.service || -f "${INSTALL_HOME}/medusahc-control/medusahc_control/__main__.py" || -f /opt/medusahc-control/medusahc_control/__main__.py ]]; then
     die "MedusaHC Control is still installed. Remove it before removing Core."
   fi
-  rm -f -- "${TARGET_CONTROLLER}" "${TARGET_PIN_WATCH}" "${TARGET_DOCK_TEACH}"
-  log "Removed MedusaHC Python scripts from Klipper extras."
+  core_files unregister || log "Check the medusahc-core updater in ${MOONRAKER_CFG}."
+  core_files unlink
+  log "Core detached. Git checkout and migration backups kept."
   if [[ "${PURGE}" == 1 ]]; then
     local config_root target_root
     config_root="$(realpath -m -- "${CONFIG_DIR}")"
@@ -199,6 +211,15 @@ uninstall_core() {
 }
 
 show_status() {
+  if [[ -d "${CHECKOUT}/.git" ]]; then
+    log "Git checkout: ${CHECKOUT} ($(git -C "${CHECKOUT}" describe --tags --always))"
+  fi
+  if [[ -L "${TARGET_CONFIG_DIR}/MHC_macros.cfg" ]]; then log "MHC_macros.cfg: linked"; fi
+  if [[ -f "${MOONRAKER_CFG}" ]] && grep -Eq '^[[:space:]]*\[update_manager[[:space:]]+medusahc-core\]' "${MOONRAKER_CFG}"; then
+    log "Moonraker: registered"
+  else
+    log "Moonraker: not registered"
+  fi
   [[ -f "${TARGET_CONTROLLER}" ]] && controller=installed || controller=missing
   [[ -f "${TARGET_PIN_WATCH}" ]] && watcher=installed || watcher=missing
   [[ -f "${TARGET_DOCK_TEACH}" ]] && dock_teach=installed || dock_teach=missing
@@ -208,6 +229,15 @@ show_status() {
   log "medusahc_dock_teach.py: ${dock_teach}"
   log "configuration: ${configuration} (${TARGET_CONFIG_DIR})"
 }
+
+if [[ "$ACTION" == install || "$ACTION" == update ]]; then
+  if [[ ! -d "$SCRIPT_DIR/.git" || "$(realpath -m "$CHECKOUT")" != "$SCRIPT_DIR" ]]; then
+    die "Install from a permanent Git checkout or use install-online.sh."
+  fi
+  if [[ "$(realpath -m "$TARGET_CONFIG_DIR")" == "$(realpath "$SOURCE_CONFIG_DIR")" ]]; then
+    die "Keep live configuration outside the Core checkout."
+  fi
+fi
 
 case "${ACTION}" in
   install) install_core ;;
